@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <main class="min-h-screen flex items-center justify-center px-5 py-16">
+      <div class="w-full max-w-lg surface-card rounded-3xl p-8 space-y-6">
+        <div>
+          <p class="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#d4b26a]">SERENDIA SYSTEM · DEVICE GATE</p>
+          <h1 class="font-serif-editorial text-3xl mt-1">Authorize This <em class="italic">Device</em></h1>
+          <p class="mt-2 text-xs text-muted-theme leading-relaxed">
+            Access to <code class="font-mono-clock">/system</code> is restricted to explicitly approved devices. Register this browser once; future visits will auto-login automatically.
+          </p>
+        </div>
+
+        <% if (errorMsg) { %>
+          <div class="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-300">
+            <%= errorMsg %>
+          </div>
+        <% } %>
+
+        <form method="POST" action="/system/access" class="space-y-4 text-xs">
+          <div>
+            <label class="block text-muted-theme mb-1.5">Device Label *</label>
+            <input
+              name="deviceName"
+              required
+              placeholder="e.g., Ayesh Windows Workstation"
+              class="w-full rounded-xl border border-theme bg-transparent px-4 py-2.5 text-sm focus:outline-none focus:border-[#d4b26a]"
+            />
+          </div>
+
+          <div>
+            <label class="block text-muted-theme mb-1.5">Operator Email *</label>
+            <input
+              name="email"
+              type="email"
+              required
+              placeholder="ayesh@serendiajourneys.lk"
+              class="w-full rounded-xl border border-theme bg-transparent px-4 py-2.5 text-sm focus:outline-none focus:border-[#d4b26a]"
+            />
+          </div>
+
+          <div>
+            <label class="block text-muted-theme mb-1.5">Operator Full Name</label>
+            <input
+              name="fullName"
+              placeholder="Ayesh Wickramasinghe"
+              class="w-full rounded-xl border border-theme bg-transparent px-4 py-2.5 text-sm focus:outline-none focus:border-[#d4b26a]"
+            />
+          </div>
+
+          <% if (canBootstrap) { %>
+            <div class="rounded-2xl border border-[#d4b26a]/40 bg-[#d4b26a]/10 p-4 space-y-2">
+              <p class="font-semibold text-[#d4b26a]">First-Device Bootstrap Available</p>
+              <p class="text-[11px] text-muted-theme">
+                No real admin device is bound yet. Enter <code class="font-mono-clock">SYSTEM_BOOTSTRAP_KEY</code> from <code class="font-mono-clock">.env</code> to auto-approve this device immediately.
+              </p>
+              <input
+                name="bootstrapKey"
+                type="password"
+                placeholder="Optional SYSTEM_BOOTSTRAP_KEY"
+                class="w-full rounded-xl border border-theme bg-transparent px-3 py-2 text-sm focus:outline-none focus:border-[#d4b26a]"
+              />
+            </div>
+          <% } %>
+
+          <button type="submit" class="w-full btn-gold rounded-full py-3 text-xs font-semibold tracking-wider uppercase">
+            Request Device Permission
+          </button>
+        </form>
+
+        <div class="text-center pt-2">
+          <a href="/" class="text-xs text-muted-theme hover:text-[#d4b26a]">← Return to Serendia Journeys</a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

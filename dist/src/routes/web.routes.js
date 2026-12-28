@@ -1,0 +1,17 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const page_controller_1 = require("../controllers/page.controller");
+const webRouter = (0, express_1.Router)();
+webRouter.get('/', page_controller_1.PageController.home);
+webRouter.get('/destinations', page_controller_1.PageController.destinations);
+webRouter.get('/tours', page_controller_1.PageController.tours);
+webRouter.get('/tours/:slug', page_controller_1.PageController.tourDetail);
+webRouter.get('/experiences', page_controller_1.PageController.experiences);
+webRouter.get('/tailor-made', page_controller_1.PageController.tailorMade);
+webRouter.get('/our-story', page_controller_1.PageController.ourStory);
+webRouter.get('/journal', page_controller_1.PageController.journal);
+webRouter.get('/journal/:slug', page_controller_1.PageController.journalDetail);
+webRouter.get('/contact', page_controller_1.PageController.contact);
+webRouter.get('/gateway-lab', page_controller_1.PageController.gatewayLab);
+exports.default = webRouter;

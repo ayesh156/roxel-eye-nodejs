@@ -1,0 +1,67 @@
+<footer class="border-t border-theme pt-16 pb-12">
+  <div class="mx-auto max-w-7xl px-5 lg:px-8">
+    <div class="grid gap-10 md:grid-cols-12 pb-12 border-b border-theme">
+      <div class="md:col-span-5">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full border border-[#d4b26a]/60 text-[#d4b26a]">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 6c-2.2 2.4-2.2 5.6 0 8 2.2-2.4 2.2-5.6 0-8Z" />
+            </svg>
+          </span>
+          <div>
+            <p class="font-serif-editorial text-lg tracking-[0.18em]">SERENDIA JOURNEYS</p>
+            <p class="text-[10px] tracking-[0.22em] text-muted-theme uppercase">Private Travel · Colombo</p>
+          </div>
+        </div>
+        <p class="text-sm text-muted-theme max-w-sm leading-relaxed">
+          Handcrafted private journeys across Sri Lanka—drawn around your pace, your curiosities, and the quiet hours of the island.
+        </p>
+      </div>
+
+      <div class="md:col-span-2">
+        <p class="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#d4b26a] mb-4">Explore</p>
+        <ul class="space-y-2.5 text-sm text-muted-theme">
+          <li><a href="/destinations" class="hover:text-[#d4b26a] transition">Destinations</a></li>
+          <li><a href="/tours" class="hover:text-[#d4b26a] transition">Tour Packages</a></li>
+          <li><a href="/experiences" class="hover:text-[#d4b26a] transition">Experiences</a></li>
+          <li><a href="/tailor-made" class="hover:text-[#d4b26a] transition">Tailor-Made</a></li>
+        </ul>
+      </div>
+
+      <div class="md:col-span-2">
+        <p class="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#d4b26a] mb-4">Studio</p>
+        <ul class="space-y-2.5 text-sm text-muted-theme">
+          <li><a href="/our-story" class="hover:text-[#d4b26a] transition">Our Story</a></li>
+          <li><a href="/journal" class="hover:text-[#d4b26a] transition">Journal</a></li>
+          <li><a href="/contact" class="hover:text-[#d4b26a] transition">Contact</a></li>
+          <% if (enableGatewayLab) { %>
+            <li><a href="/gateway-lab" class="text-[#d4b26a] hover:underline">API Gateway Lab</a></li>
+          <% } %>
+        </ul>
+      </div>
+
+      <div class="md:col-span-3">
+        <p class="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#d4b26a] mb-4">Colombo Desk</p>
+        <p class="text-sm text-muted-theme leading-relaxed">
+          42 Ward Place, Cinnamon Gardens<br />
+          Colombo 00700, Sri Lanka<br />
+          <span class="block mt-2">desk@serendiajourneys.lk</span>
+          <span>+94 11 269 4410</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-theme">
+      <p>© <%= new Date().getFullYear() %> Serendia Journeys (Pvt) Ltd. Colombo, Sri Lanka.</p>
+      <p>Asia/Colombo (UTC+05:30) · Level-3 API Gateway MVC</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Local Vendor GSAP + ScrollTrigger + Lenis -->
+<script src="/js/vendor/gsap.min.js" defer></script>
+<script src="/js/vendor/ScrollTrigger.min.js" defer></script>
+<script src="/js/vendor/lenis.min.js" defer></script>
+<script type="module" src="/js/theme.js"></script>
+<script type="module" src="/js/smooth-scroll.js"></script>

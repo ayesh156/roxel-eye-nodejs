@@ -1,0 +1,460 @@
+@import "tailwindcss";
+@source "../../src/views";
+@source "../../public/js";
+
+@layer base {
+  :root {
+    --bg-primary: #0b1d1c;
+    --bg-card: #102826;
+    --bg-elevated: #143230;
+    --border-subtle: rgba(255, 255, 255, 0.1);
+    --text-primary: #f5f1e8;
+    --text-muted: #9fb0ac;
+    --accent-gold: #d4b26a;
+    --accent-gold-hover: #dfc17f;
+    --accent-gold-text: #0b1d1c;
+    --glass-bg: rgba(11, 29, 28, 0.78);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --word-dim: rgba(245, 241, 232, 0.2);
+    --word-bright: rgba(245, 241, 232, 1);
+  }
+
+  html[data-theme="light"] {
+    --bg-primary: #f6f2ea;
+    --bg-card: #ffffff;
+    --bg-elevated: #efeae0;
+    --border-subtle: rgba(11, 29, 28, 0.12);
+    --text-primary: #102321;
+    --text-muted: #5c6a67;
+    --accent-gold: #d4b26a;
+    --accent-gold-hover: #c6a154;
+    --accent-gold-text: #0b1d1c;
+    --glass-bg: rgba(246, 242, 234, 0.84);
+    --glass-border: rgba(11, 29, 28, 0.12);
+    --word-dim: rgba(16, 35, 33, 0.2);
+    --word-bright: rgba(16, 35, 33, 1);
+  }
+
+  html {
+    scroll-behavior: auto;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    max-width: 100%;
+    /* Use clip rather than hidden so position:sticky elements (e.g., navbar & builder summary) keep working. */
+    overflow-x: clip;
+    transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+}
+
+.font-serif-editorial {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.font-mono-clock {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  transition: background-color 0.4s ease, border-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.surface-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.text-muted-theme {
+  color: var(--text-muted);
+}
+
+.border-theme {
+  border-color: var(--border-subtle);
+}
+
+.btn-gold {
+  background-color: var(--accent-gold);
+  color: var(--accent-gold-text);
+  transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn-gold:hover {
+  background-color: var(--accent-gold-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(212, 178, 106, 0.24);
+}
+
+.glass-panel {
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Navbar state + animated underline wipe */
+.site-navbar {
+  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, backdrop-filter 0.35s ease;
+}
+
+.site-navbar.is-scrolled {
+  background-color: var(--glass-bg);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.site-navbar.over-hero:not(.is-scrolled) {
+  background-color: transparent;
+  border-bottom: 1px solid transparent;
+  color: #f5f1e8;
+}
+
+.site-navbar.over-hero:not(.is-scrolled) a,
+.site-navbar.over-hero:not(.is-scrolled) button.nav-icon-btn {
+  color: #f5f1e8;
+}
+
+.nav-link-wipe {
+  position: relative;
+  padding-bottom: 3px;
+}
+
+.nav-link-wipe::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1.5px;
+  width: 100%;
+  background-color: #d4b26a;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link-wipe:hover::after,
+.nav-link-wipe.is-active::after {
+  transform: scaleX(1);
+}
+
+/* Image fallback gradient */
+.img-fallback {
+  background: linear-gradient(135deg, #0e2a28 0%, #173f3b 50%, #2b473b 100%);
+}
+
+/* 5-Layer Hero Stage & Sky Mask */
+.hero-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.hero-plates {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: url('/images/hero/sigiriya-foreground-mask.png');
+  mask-image: url('/images/hero/sigiriya-foreground-mask.png');
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.hero-plate-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  will-change: opacity;
+}
+
+/* Hero Ambient Breathing + Atmospheric Motion */
+@keyframes heroBreath {
+  0%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.04) translate3d(-0.4%, -0.4%, 0);
+  }
+}
+
+.hero-ambient-zoom {
+  animation: heroBreath 26s ease-in-out infinite;
+  will-change: transform, filter;
+}
+
+@keyframes mistDrift {
+  0%, 100% {
+    transform: translateX(-3%) scaleY(1);
+  }
+  50% {
+    transform: translateX(3%) scaleY(1.04);
+  }
+}
+
+.dawn-mist-plume {
+  animation: mistDrift 18s ease-in-out infinite;
+}
+
+@keyframes waterShimmer {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translateX(-1.5%);
+  }
+  50% {
+    opacity: 0.78;
+    transform: translateX(1.5%);
+  }
+}
+
+.water-shimmer-anim {
+  animation: waterShimmer 8s ease-in-out infinite;
+}
+
+/* Accordion Destination Cards */
+.dest-accordion-card {
+  flex: 1 1 0%;
+  transition: flex-grow 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.45s ease;
+  min-width: 68px;
+}
+
+.dest-accordion-card.is-active {
+  flex-grow: 4.3;
+}
+
+.dest-accordion-card img {
+  transform: scale(1.08);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dest-accordion-card.is-active img {
+  transform: scale(1);
+}
+
+.dest-accordion-card .dest-collapsed-title {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  transition: opacity 0.3s ease;
+}
+
+.dest-accordion-card.is-active .dest-collapsed-title {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dest-accordion-card .dest-expanded-content {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.4s ease 0.14s, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
+  pointer-events: none;
+}
+
+.dest-accordion-card.is-active .dest-expanded-content {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+@media (max-width: 1023px) {
+  .dest-accordion-card {
+    min-width: 100%;
+    min-height: 76px;
+  }
+  .dest-accordion-card.is-active {
+    min-height: 360px;
+  }
+  .dest-accordion-card .dest-collapsed-title {
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+}
+
+/* Smooth Grid-Template-Rows Accordion (Experiences + Tour Itinerary) */
+.accordion-grid-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+  opacity: 0;
+}
+
+.accordion-grid-body.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordion-grid-inner {
+  overflow: hidden;
+}
+
+/* Sky Gradient Slider */
+input[type="range"].sky-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    #0b1426 0%,
+    #1c2a44 20%,
+    #e59268 30%,
+    #52a4d8 50%,
+    #e37c4d 75%,
+    #1a2238 90%,
+    #0b1426 100%
+  );
+  outline: none;
+}
+
+input[type="range"].sky-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #f5f1e8;
+  border: 2px solid #d4b26a;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+input[type="range"].sky-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #f5f1e8;
+  border: 2px solid #d4b26a;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* Word-by-word scroll reveal */
+.reveal-word {
+  color: var(--word-dim);
+  transition: color 0.14s linear;
+}
+.reveal-word.is-lit {
+  color: var(--word-bright);
+}
+
+/* Rotating circular emblem */
+@keyframes slowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-slow {
+  animation: slowSpin 26s linear infinite;
+}
+
+.emblem-wrap:hover .spin-slow {
+  animation-duration: 10s;
+}
+
+/* Custom Luxury Select & Calendar Popover */
+.cs-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 178, 106, 0.38) transparent;
+}
+
+.cs-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.cs-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cs-scroll::-webkit-scrollbar-thumb {
+  background: rgba(212, 178, 106, 0.35);
+  border-radius: 9999px;
+}
+
+.cs-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 178, 106, 0.65);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.cs-popover {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-popover.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.cs-chevron {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-trigger[aria-expanded="true"] .cs-chevron {
+  transform: rotate(180deg);
+}
+
+@keyframes priceFlash {
+  0% {
+    color: #d4b26a;
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.price-flash {
+  animation: priceFlash 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin-slow,
+  .hero-ambient-zoom,
+  .dawn-mist-plume,
+  .water-shimmer-anim {
+    animation: none;
+  }
+  .dest-accordion-card,
+  .reveal-word,
+  .accordion-grid-body,
+  .cs-popover {
+    transition: none;
+  }
+}

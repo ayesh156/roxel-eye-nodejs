@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('./_nav') %>
+
+    <main class="py-10 pb-20">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8 space-y-6">
+        <div>
+          <p class="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#d4b26a]">ZERO-TRUST DEVICE AUTHORIZATION</p>
+          <h1 class="font-serif-editorial text-4xl mt-1">Device <em class="italic">Permission Center</em></h1>
+          <p class="mt-2 text-sm text-muted-theme">
+            Only approved physical devices with a valid SHA-256 verified cookie token can auto-login to <code class="font-mono-clock">/system</code>.
+          </p>
+        </div>
+
+        <% if (notice) { %>
+          <div class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300">
+            Device status updated: <strong><%= notice %></strong>.
+          </div>
+        <% } %>
+
+        <% if (errorMsg) { %>
+          <div class="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-300">
+            <%= errorMsg %>
+          </div>
+        <% } %>
+
+        <!-- Status Filter Tabs -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <a href="/system/devices?filter=ALL" class="rounded-full px-4 py-1.5 border transition <%= activeFilter === 'ALL' ? 'bg-[#d4b26a] text-[#0b1d1c] border-[#d4b26a] font-semibold' : 'border-theme text-muted-theme hover:border-[#d4b26a]' %>">
+            All (<%= counts.ALL %>)
+          </a>
+          <a href="/system/devices?filter=APPROVED" class="rounded-full px-4 py-1.5 border transition <%= activeFilter === 'APPROVED' ? 'bg-[#d4b26a] text-[#0b1d1c] border-[#d4b26a] font-semibold' : 'border-theme text-muted-theme hover:border-[#d4b26a]' %>">
+            Approved (<%= counts.APPROVED %>)
+          </a>
+          <a href="/system/devices?filter=PENDING" class="rounded-full px-4 py-1.5 border transition <%= activeFilter === 'PENDING' ? 'bg-[#d4b26a] text-[#0b1d1c] border-[#d4b26a] font-semibold' : 'border-theme text-muted-theme hover:border-[#d4b26a]' %>">
+            Pending (<%= counts.PENDING %>)
+          </a>
+          <a href="/system/devices?filter=REVOKED" class="rounded-full px-4 py-1.5 border transition <%= activeFilter === 'REVOKED' ? 'bg-[#d4b26a] text-[#0b1d1c] border-[#d4b26a] font-semibold' : 'border-theme text-muted-theme hover:border-[#d4b26a]' %>">
+            Revoked / Rejected (<%= counts.REVOKED %>)
+          </a>
+        </div>
+
+        <div class="space-y-3">
+          <% if (devices.length === 0) { %>
+            <div class="surface-card rounded-2xl p-8 text-center text-sm text-muted-theme">
+              No devices match this filter.
+            </div>
+          <% } %>
+
+          <% devices.forEach(function(dev) {
+            const isSelf = Boolean(systemSession && systemSession.device.id === dev.id);
+          %>
+            <div class="surface-card rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="font-semibold text-sm"><%= dev.deviceName %></span>
+                  <span class="font-mono-clock text-xs text-[#d4b26a]"><%= dev.approvalCode %></span>
+                  <span class="rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider
+                    <%= dev.status === 'APPROVED' ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' :
+                        dev.status === 'PENDING' ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' :
+                        'bg-rose-500/15 text-rose-300 border border-rose-500/30' %>">
+                    <%= dev.status %>
+                  </span>
+                  <% if (isSelf) { %>
+                    <span class="rounded-full bg-[#d4b26a]/20 px-2.5 py-0.5 text-[10px] font-semibold text-[#d4b26a]">THIS DEVICE</span>
+                  <% } %>
+                </div>
+                <p class="text-xs text-muted-theme">
+                  <%= dev.userEmail %> (<%= dev.userRole %>) · <%= dev.os %> · <%= dev.browser %> · IP <span class="font-mono-clock"><%= dev.lastIp %></span>
+                </p>
+                <p class="text-[11px] font-mono-clock text-muted-theme">
+                  Last seen: <%= dev.lastSeenAtColombo %> · Approved: <%= dev.approvedAtColombo %>
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <% if (dev.status === 'APPROVED') { %>
+                  <form method="POST" action="/system/devices/<%= dev.id %>/pending" onsubmit="return <%= isSelf ? "confirm('Pause THIS DEVICE and move it back to Pending? You will need another approved device to re-approve it.')" : "confirm('Move this device back to Pending approval?')" %>;">
+                    <button type="submit" class="rounded-full border border-amber-400/50 px-4 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-400/15 transition">Move to Pending</button>
+                  </form>
+                  <form method="POST" action="/system/devices/<%= dev.id %>/revoke" onsubmit="return <%= isSelf ? "confirm('Revoke THIS DEVICE? This will immediately terminate your current session.')" : "confirm('Revoke access for this device?')" %>;">
+                    <button type="submit" class="rounded-full border border-rose-500/40 px-4 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/15 transition">Revoke Access</button>
+                  </form>
+                <% } else if (dev.status === 'PENDING') { %>
+                  <form method="POST" action="/system/devices/<%= dev.id %>/approve">
+                    <button type="submit" class="btn-gold rounded-full px-4 py-1.5 text-xs font-semibold">Approve</button>
+                  </form>
+                  <form method="POST" action="/system/devices/<%= dev.id %>/reject" onsubmit="return confirm('Reject this pending device?');">
+                    <button type="submit" class="rounded-full border border-rose-500/40 px-4 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/15 transition">Reject</button>
+                  </form>
+                <% } else { %>
+                  <form method="POST" action="/system/devices/<%= dev.id %>/restore">
+                    <button type="submit" class="btn-gold rounded-full px-4 py-1.5 text-xs font-semibold">Grant Access (Re-approve)</button>
+                  </form>
+                  <form method="POST" action="/system/devices/<%= dev.id %>/pending">
+                    <button type="submit" class="rounded-full border border-amber-400/50 px-4 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-400/15 transition">Move to Pending</button>
+                  </form>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/navbar') %>
+
+    <main class="pt-28 pb-24">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+          <p class="mb-2 text-[11px] font-semibold tracking-[0.22em] uppercase text-[#d4b26a]">
+            <%= tour.category %> · <%= tour.durationLabel %>
+          </p>
+          <h1 class="font-serif-editorial text-4xl font-normal sm:text-5xl lg:text-6xl"><%= tour.title %></h1>
+          <p class="mt-3 text-sm text-muted-theme"><%= tour.route %></p>
+        </div>
+
+        <!-- Asymmetric Photo Mosaic -->
+        <div class="relative grid gap-3 md:grid-cols-12 md:h-[460px] mb-10">
+          <div class="md:col-span-7 overflow-hidden rounded-2xl border border-theme img-fallback cursor-pointer lightbox-trigger" data-photo-index="0">
+            <img src="<%= tour.gallery[0].src %>" alt="<%= tour.gallery[0].caption %>" class="h-full w-full object-cover hover:scale-105 transition-transform duration-700" />
+          </div>
+          <div class="md:col-span-5 grid grid-cols-2 gap-3">
+            <% tour.gallery.slice(1, 5).forEach(function(photo, i) { %>
+              <div class="overflow-hidden rounded-2xl border border-theme img-fallback cursor-pointer lightbox-trigger" data-photo-index="<%= i + 1 %>">
+                <img src="<%= photo.src %>" alt="<%= photo.caption %>" class="h-full w-full object-cover hover:scale-105 transition-transform duration-700" />
+              </div>
+            <% }) %>
+          </div>
+          <button
+            id="open-lightbox-btn"
+            type="button"
+            class="absolute bottom-4 right-4 rounded-full border border-white/25 bg-[#0b1d1c]/85 px-4 py-2 text-[11px] font-semibold tracking-[0.16em] text-[#f5f1e8] backdrop-blur-md hover:border-[#d4b26a] hover:text-[#d4b26a] transition"
+          >
+            VIEW ALL <%= tour.gallery.length %> PHOTOS
+          </button>
+        </div>
+
+        <div class="grid gap-12 lg:grid-cols-12 items-start">
+          <!-- Left Content -->
+          <div class="lg:col-span-8 space-y-12">
+            <!-- Sticky Anchor Tabs -->
+            <nav class="sticky top-20 z-20 flex flex-nowrap overflow-x-auto no-scrollbar whitespace-nowrap gap-5 border-b border-theme bg-[var(--bg-primary)]/95 py-3 backdrop-blur-md text-xs font-semibold tracking-[0.14em] uppercase">
+              <a href="#overview" class="hover:text-[#d4b26a]">Overview</a>
+              <a href="#itinerary" class="hover:text-[#d4b26a]">Itinerary</a>
+              <a href="#included" class="hover:text-[#d4b26a]">What's included</a>
+              <a href="#faq" class="hover:text-[#d4b26a]">FAQ</a>
+              <a href="#notes" class="hover:text-[#d4b26a]">Important notes</a>
+            </nav>
+
+            <section id="overview" class="scroll-mt-36">
+              <h2 class="font-serif-editorial text-3xl mb-4">Overview</h2>
+              <p class="text-base text-muted-theme leading-relaxed"><%= tour.overview %></p>
+            </section>
+
+            <section id="itinerary" class="scroll-mt-36">
+              <div class="flex items-center justify-between mb-5">
+                <h2 class="font-serif-editorial text-3xl">Day-by-Day Itinerary</h2>
+                <button id="expand-all-days" type="button" class="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#d4b26a] hover:underline">
+                  EXPAND ALL
+                </button>
+              </div>
+              <div class="space-y-3">
+                <% tour.itinerary.forEach(function(item, idx) { %>
+                  <div class="surface-card rounded-xl overflow-hidden">
+                    <button
+                      type="button"
+                      class="itinerary-toggle w-full px-5 py-4 flex items-center justify-between text-left"
+                      aria-expanded="<%= idx === 0 ? 'true' : 'false' %>"
+                    >
+                      <div class="flex items-center gap-4">
+                        <span class="font-mono-clock text-xs text-[#d4b26a]">DAY <%= String(item.day).padStart(2, '0') %></span>
+                        <span class="font-serif-editorial text-xl"><%= item.title %></span>
+                      </div>
+                      <div class="flex items-center gap-3">
+                        <span class="text-xs text-muted-theme"><%= item.location %></span>
+                        <svg class="itinerary-chevron h-4 w-4 text-[#d4b26a] transition-transform duration-300 <%= idx === 0 ? 'rotate-180' : '' %>" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
+                      </div>
+                    </button>
+                    <div class="accordion-grid-body <%= idx === 0 ? 'is-open' : '' %>">
+                      <div class="accordion-grid-inner px-5 pb-5 text-sm text-muted-theme leading-relaxed">
+                        <p><%= item.summary %></p>
+                        <p class="mt-2 text-xs text-[#d4b26a]">Stay: <%= item.stay %></p>
+                      </div>
+                    </div>
+                  </div>
+                <% }) %>
+              </div>
+            </section>
+
+            <section id="included" class="scroll-mt-36 grid gap-6 sm:grid-cols-2">
+              <div class="surface-card rounded-2xl p-6">
+                <h3 class="font-serif-editorial text-2xl mb-4">What's included</h3>
+                <ul class="space-y-2.5 text-sm text-muted-theme">
+                  <% tour.included.forEach(function(line) { %>
+                    <li class="flex gap-2.5"><span class="text-[#d4b26a]">✓</span><span><%= line %></span></li>
+                  <% }) %>
+                </ul>
+              </div>
+              <div class="surface-card rounded-2xl p-6">
+                <h3 class="font-serif-editorial text-2xl mb-4">Not included</h3>
+                <ul class="space-y-2.5 text-sm text-muted-theme">
+                  <% tour.excluded.forEach(function(line) { %>
+                    <li class="flex gap-2.5"><span class="text-muted-theme">–</span><span><%= line %></span></li>
+                  <% }) %>
+                </ul>
+              </div>
+            </section>
+
+            <section id="faq" class="scroll-mt-36 space-y-4">
+              <h2 class="font-serif-editorial text-3xl">FAQ</h2>
+              <% tour.faq.forEach(function(item) { %>
+                <div class="surface-card rounded-xl p-5">
+                  <h3 class="font-semibold text-sm"><%= item.q %></h3>
+                  <p class="mt-2 text-sm text-muted-theme"><%= item.a %></p>
+                </div>
+              <% }) %>
+            </section>
+
+            <section id="notes" class="scroll-mt-36">
+              <h2 class="font-serif-editorial text-3xl mb-4">Important notes</h2>
+              <ul class="space-y-2 text-sm text-muted-theme list-disc pl-5">
+                <% tour.importantNotes.forEach(function(note) { %>
+                  <li><%= note %></li>
+                <% }) %>
+              </ul>
+            </section>
+          </div>
+
+          <!-- Right Sticky Inquiry Sidebar -->
+          <aside class="lg:col-span-4 lg:sticky lg:top-28">
+            <div class="surface-card rounded-2xl p-6">
+              <p class="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#d4b26a]">PRIVATE TOUR</p>
+              <p class="mt-1 font-mono-clock text-3xl font-medium">
+                $<%= tour.priceFrom.toLocaleString() %> <span class="text-xs text-muted-theme font-sans">/ person</span>
+              </p>
+
+              <form id="tour-inquiry-form" class="mt-6 space-y-4" data-tour-slug="<%= tour.slug %>">
+                <div>
+                  <label class="block text-xs text-muted-theme mb-1.5">Preferred start date</label>
+                  <div id="inq-date-picker"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="surface-elevated rounded-xl p-3 flex items-center justify-between">
+                    <span class="text-xs">Adults</span>
+                    <div class="flex items-center gap-2">
+                      <button type="button" data-inq-step="adults" data-delta="-1" class="inq-stepper h-6 w-6 rounded-full border border-theme text-xs">−</button>
+                      <span id="inq-adults" class="font-mono-clock text-xs">2</span>
+                      <button type="button" data-inq-step="adults" data-delta="1" class="inq-stepper h-6 w-6 rounded-full border border-theme text-xs">+</button>
+                    </div>
+                  </div>
+                  <div class="surface-elevated rounded-xl p-3 flex items-center justify-between">
+                    <span class="text-xs">Children</span>
+                    <div class="flex items-center gap-2">
+                      <button type="button" data-inq-step="children" data-delta="-1" class="inq-stepper h-6 w-6 rounded-full border border-theme text-xs">−</button>
+                      <span id="inq-children" class="font-mono-clock text-xs">0</span>
+                      <button type="button" data-inq-step="children" data-delta="1" class="inq-stepper h-6 w-6 rounded-full border border-theme text-xs">+</button>
+                    </div>
+                  </div>
+                </div>
+
+                <input id="inq-name" type="text" required placeholder="Your full name" class="w-full rounded-xl border border-theme bg-transparent px-3.5 py-2.5 text-sm focus:border-[#d4b26a] focus:outline-none" />
+                <input id="inq-email" type="email" required placeholder="Email address" class="w-full rounded-xl border border-theme bg-transparent px-3.5 py-2.5 text-sm focus:border-[#d4b26a] focus:outline-none" />
+                <textarea id="inq-notes" rows="2" placeholder="Any hotel preferences or questions" class="w-full rounded-xl border border-theme bg-transparent px-3.5 py-2.5 text-sm focus:border-[#d4b26a] focus:outline-none"></textarea>
+
+                <button type="submit" class="btn-gold w-full rounded-full py-3.5 text-xs font-semibold tracking-[0.16em] uppercase">
+                  Request this itinerary
+                </button>
+              </form>
+
+              <div id="inq-success" class="hidden mt-4 rounded-xl border border-[#d4b26a]/60 bg-[#d4b26a]/10 p-3.5 text-xs"></div>
+              <div id="inq-error" class="hidden mt-4 rounded-xl border border-red-400/50 bg-red-500/10 p-3 text-xs text-red-300"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <!-- Full-Screen Dark Lightbox Modal -->
+    <div id="tour-lightbox" class="fixed inset-0 z-50 hidden bg-black/95 text-[#f5f1e8] flex flex-col justify-between p-6" aria-hidden="true">
+      <div class="flex items-center justify-between">
+        <span id="lb-counter" class="font-mono-clock text-xs tracking-widest text-[#d4b26a]">1 / <%= tour.gallery.length %></span>
+        <button id="lb-close" type="button" aria-label="Close gallery" class="rounded-full border border-white/25 px-3 py-1.5 text-xs hover:border-[#d4b26a]">ESC ✕</button>
+      </div>
+      <div class="relative flex-1 flex items-center justify-center my-4">
+        <button id="lb-prev" type="button" aria-label="Previous photo" class="absolute left-2 sm:left-6 h-11 w-11 rounded-full border border-white/25 bg-black/50 text-lg hover:border-[#d4b26a]">←</button>
+        <img id="lb-img" src="" alt="" class="max-h-[75vh] max-w-full rounded-xl object-contain" />
+        <button id="lb-next" type="button" aria-label="Next photo" class="absolute right-2 sm:right-6 h-11 w-11 rounded-full border border-white/25 bg-black/50 text-lg hover:border-[#d4b26a]">→</button>
+      </div>
+      <div class="text-center">
+        <p id="lb-caption" class="font-serif-editorial text-xl"></p>
+        <p id="lb-location" class="text-xs tracking-[0.18em] uppercase text-[#d4b26a] mt-1"></p>
+      </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+    <script id="tour-gallery-data" type="application/json"><%- JSON.stringify(tour.gallery) %></script>
+    <script type="module" src="/js/tour-lightbox.js"></script>
+  </body>
+</html>

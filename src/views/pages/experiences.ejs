@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/navbar') %>
+
+    <main class="pt-28 pb-24">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="max-w-2xl mb-10">
+          <p class="mb-3 text-[11px] font-semibold tracking-[0.24em] uppercase text-[#d4b26a]">EXPERIENCES</p>
+          <h1 class="font-serif-editorial text-4xl font-normal sm:text-5xl lg:text-6xl">
+            Six ways into <em class="italic">the island</em>
+          </h1>
+          <p class="mt-4 text-sm text-muted-theme leading-relaxed sm:text-base">
+            Every Serendia itinerary weaves together quiet encounters—led by naturalists, tea planters, historians, and village cooks we know by name.
+          </p>
+        </div>
+
+        <!-- Pill Anchor Bar -->
+        <div class="mb-14 flex flex-wrap gap-2">
+          <% experiences.forEach(function(exp) { %>
+            <a
+              href="#<%= exp.slug %>"
+              class="rounded-full border border-theme px-4 py-2 text-[11px] font-semibold tracking-[0.16em] uppercase hover:border-[#d4b26a] hover:text-[#d4b26a] transition"
+            >
+              <%= exp.index %> <%= exp.shortLabel %>
+            </a>
+          <% }) %>
+        </div>
+
+        <!-- Alternating Editorial Showcases -->
+        <div class="space-y-24">
+          <% experiences.forEach(function(exp, idx) { %>
+            <article id="<%= exp.slug %>" class="scroll-mt-28 grid gap-10 lg:grid-cols-12 lg:items-center">
+              <div class="lg:col-span-6 <%= idx % 2 === 1 ? 'lg:order-2' : '' %>">
+                <div class="aspect-[4/3] overflow-hidden rounded-3xl border border-theme img-fallback">
+                  <img src="<%= exp.image %>" alt="<%= exp.title %>" class="h-full w-full object-cover" />
+                </div>
+              </div>
+              <div class="lg:col-span-6 <%= idx % 2 === 1 ? 'lg:order-1' : '' %>">
+                <p class="font-mono-clock text-xs tracking-[0.2em] text-[#d4b26a]">
+                  <%= exp.index %> · <%= exp.location.toUpperCase() %>
+                </p>
+                <h2 class="mt-2 font-serif-editorial text-4xl font-normal sm:text-5xl"><%= exp.title %></h2>
+                <p class="mt-1 font-serif-editorial text-xl italic text-muted-theme"><%= exp.subtitle %></p>
+                <p class="mt-4 text-sm text-muted-theme leading-relaxed sm:text-base"><%= exp.description %></p>
+                <div class="mt-6 flex items-center gap-6 text-xs text-muted-theme border-t border-theme pt-4">
+                  <span><strong class="text-[#d4b26a] uppercase tracking-wider">Duration:</strong> <%= exp.duration %></span>
+                  <a href="/tailor-made" class="text-[#d4b26a] font-semibold tracking-[0.14em] uppercase hover:underline">
+                    ADD TO TAILOR-MADE →
+                  </a>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      </div>
+    </main>
+
+    <%- include('../partials/footer') %>
+  </body>
+</html>

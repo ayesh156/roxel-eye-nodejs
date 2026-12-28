@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/navbar') %>
+
+    <main class="pt-28 pb-24">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="max-w-2xl mb-10">
+          <p class="mb-3 text-[11px] font-semibold tracking-[0.24em] uppercase text-[#d4b26a]">DESTINATIONS</p>
+          <h1 class="font-serif-editorial text-4xl font-normal sm:text-5xl lg:text-6xl">
+            Six places, <em class="italic">one island</em>
+          </h1>
+          <p class="mt-4 text-sm text-muted-theme leading-relaxed sm:text-base">
+            From fifth-century rock citadels to cool tea ridges and coral-walled forts—explore the six regions that anchor our private itineraries.
+          </p>
+        </div>
+
+        <!-- Pill Anchor Bar -->
+        <div class="mb-14 flex flex-wrap gap-2">
+          <% destinations.forEach(function(dest) { %>
+            <a
+              href="#<%= dest.slug %>"
+              class="rounded-full border border-theme px-4 py-2 text-[11px] font-semibold tracking-[0.16em] uppercase hover:border-[#d4b26a] hover:text-[#d4b26a] transition"
+            >
+              <%= dest.index %> <%= dest.name.toUpperCase() %>
+            </a>
+          <% }) %>
+        </div>
+
+        <!-- Split Editorial Blocks -->
+        <div class="space-y-24">
+          <% destinations.forEach(function(dest, idx) { %>
+            <article id="<%= dest.slug %>" class="scroll-mt-28 grid gap-10 lg:grid-cols-12 lg:items-center">
+              <div class="lg:col-span-6 <%= idx % 2 === 1 ? 'lg:order-2' : '' %>">
+                <div class="aspect-[4/3] overflow-hidden rounded-3xl border border-theme img-fallback">
+                  <img src="<%= dest.image %>" alt="<%= dest.name %>, Sri Lanka" class="h-full w-full object-cover" />
+                </div>
+              </div>
+
+              <div class="lg:col-span-6 <%= idx % 2 === 1 ? 'lg:order-1' : '' %>">
+                <p class="font-mono-clock text-xs tracking-[0.2em] text-[#d4b26a]">
+                  <%= dest.index %> / 06 · <%= dest.region %>
+                </p>
+                <h2 class="mt-2 font-serif-editorial text-4xl font-normal sm:text-5xl"><%= dest.name %></h2>
+                <p class="mt-1 font-serif-editorial text-xl italic text-muted-theme"><%= dest.tagline %></p>
+                <p class="mt-4 text-sm text-muted-theme leading-relaxed sm:text-base"><%= dest.description %></p>
+
+                <!-- Metadata Grid -->
+                <div class="mt-6 grid grid-cols-2 gap-4 border-y border-theme py-5 text-xs">
+                  <div>
+                    <p class="font-semibold tracking-[0.16em] uppercase text-[#d4b26a]">BEST FOR</p>
+                    <p class="mt-1 text-muted-theme leading-relaxed"><%= dest.bestFor %></p>
+                  </div>
+                  <div>
+                    <p class="font-semibold tracking-[0.16em] uppercase text-[#d4b26a]">STAY</p>
+                    <p class="mt-1 text-muted-theme"><%= dest.stay %></p>
+                  </div>
+                  <div>
+                    <p class="font-semibold tracking-[0.16em] uppercase text-[#d4b26a]">BEST MONTHS</p>
+                    <p class="mt-1 text-muted-theme"><%= dest.bestMonths %></p>
+                  </div>
+                  <div>
+                    <p class="font-semibold tracking-[0.16em] uppercase text-[#d4b26a]">FROM COLOMBO</p>
+                    <p class="mt-1 text-muted-theme"><%= dest.fromColombo %></p>
+                  </div>
+                </div>
+
+                <ul class="mt-5 space-y-1.5 text-sm text-muted-theme">
+                  <% dest.highlights.forEach(function(h) { %>
+                    <li>· <%= h %></li>
+                  <% }) %>
+                </ul>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      </div>
+    </main>
+
+    <%- include('../partials/footer') %>
+  </body>
+</html>

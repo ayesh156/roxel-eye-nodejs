@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/navbar') %>
+
+    <main class="pt-28 pb-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-12 max-w-2xl">
+          <p class="mb-3 text-[11px] font-semibold tracking-[0.24em] uppercase text-[#d4b26a]">TAILOR-MADE BUILDER</p>
+          <h1 class="font-serif-editorial text-4xl font-normal sm:text-5xl lg:text-6xl">
+            Design your <em class="italic">Sri Lanka</em> route
+          </h1>
+          <p class="mt-4 text-sm text-muted-theme leading-relaxed sm:text-base">
+            Build your itinerary day by day across twelve destinations. Pricing updates in real time through our API Gateway—with zero hidden booking fees.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px] gap-6 xl:gap-10 items-start">
+          <!-- Left Builder -->
+          <div class="min-w-0 space-y-8">
+            <!-- Step 1: Your Trip -->
+            <section class="surface-card rounded-2xl p-6 sm:p-8">
+              <p class="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#d4b26a]">STEP 1 · YOUR TRIP</p>
+              <h2 class="mt-1 font-serif-editorial text-2xl">Dates & party size</h2>
+
+              <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                <div class="min-w-0">
+                  <label class="block text-xs font-medium text-muted-theme mb-2">Start date</label>
+                  <div id="tm-start-date-picker"></div>
+                </div>
+                <div class="min-w-0">
+                  <label class="block text-xs font-medium text-muted-theme mb-2">Duration</label>
+                  <div id="tm-days-select"></div>
+                </div>
+              </div>
+
+              <div class="mt-6 grid gap-4 sm:grid-cols-3">
+                <div class="surface-elevated rounded-xl p-4 flex items-center justify-between min-w-0">
+                  <div>
+                    <p class="text-xs font-semibold">Adults</p>
+                    <p class="text-[11px] text-muted-theme">12+ yrs</p>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <button type="button" data-stepper="adults" data-delta="-1" class="tm-stepper h-7 w-7 rounded-full border border-theme text-sm hover:border-[#d4b26a] transition">−</button>
+                    <span id="tm-adults-val" class="font-mono-clock text-sm w-4 text-center">2</span>
+                    <button type="button" data-stepper="adults" data-delta="1" class="tm-stepper h-7 w-7 rounded-full border border-theme text-sm hover:border-[#d4b26a] transition">+</button>
+                  </div>
+                </div>
+
+                <div class="surface-elevated rounded-xl p-4 flex items-center justify-between min-w-0">
+                  <div>
+                    <p class="text-xs font-semibold">Children</p>
+                    <p class="text-[11px] text-muted-theme">Under 12</p>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <button type="button" data-stepper="children" data-delta="-1" class="tm-stepper h-7 w-7 rounded-full border border-theme text-sm hover:border-[#d4b26a] transition">−</button>
+                    <span id="tm-children-val" class="font-mono-clock text-sm w-4 text-center">0</span>
+                    <button type="button" data-stepper="children" data-delta="1" class="tm-stepper h-7 w-7 rounded-full border border-theme text-sm hover:border-[#d4b26a] transition">+</button>
+                  </div>
+                </div>
+
+                <div class="surface-elevated rounded-xl p-4 flex items-center justify-between min-w-0">
+                  <div>
+                    <p class="text-xs font-semibold">Rooms</p>
+                    <p class="text-[11px] text-muted-theme">Per night</p>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <button type="button" data-stepper="rooms" data-delta="-1" class="tm-stepper h-7 w-7 rounded-full border border-theme text-sm hover:border-[#d4b26a] transition">−</button>
+                    <span id="tm-rooms-val" class="font-mono-clock text-sm w-4 text-center">1</span>
+                    <button type="button" data-stepper="rooms" data-delta="1" class="tm-stepper h-7 w-7 rounded-full border border-theme text-sm hover:border-[#d4b26a] transition">+</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Step 2: Day by Day -->
+            <section class="surface-card rounded-2xl p-6 sm:p-8">
+              <p class="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#d4b26a]">STEP 2 · DAY BY DAY</p>
+              <h2 class="mt-1 font-serif-editorial text-2xl">Destination & hotel</h2>
+              <p class="mt-1 text-xs text-muted-theme">Twelve Sri Lankan destinations with curated villa, boutique, heritage, and estate stays.</p>
+
+              <div id="tm-days-container" class="mt-6 space-y-4"></div>
+            </section>
+
+            <!-- Step 3: Vehicle with Driver -->
+            <section class="surface-card rounded-2xl p-6 sm:p-8">
+              <p class="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#d4b26a]">STEP 3 · VEHICLE WITH DRIVER</p>
+              <h2 class="mt-1 font-serif-editorial text-2xl">Private chauffeur-guide</h2>
+
+              <div class="mt-5 grid gap-3 sm:grid-cols-2">
+                <% options.vehicles.forEach(function(v, idx) { %>
+                  <label class="tm-option-card surface-elevated rounded-xl p-4 cursor-pointer flex items-start gap-3 transition-all duration-200 hover:border-[#d4b26a]/60 <%= idx === 0 ? 'border-[#d4b26a] ring-1 ring-[#d4b26a]/30' : '' %>">
+                    <input
+                      type="radio"
+                      name="tm-vehicle"
+                      value="<%= v.id %>"
+                      <%= idx === 0 ? 'checked' : '' %>
+                      class="mt-1 accent-[#d4b26a]"
+                    />
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-semibold"><%= v.name %></span>
+                        <span class="font-mono-clock text-xs text-[#d4b26a] tabular-nums">$<%= v.pricePerDay %>/day</span>
+                      </div>
+                      <p class="mt-1 text-xs text-muted-theme"><%= v.subtitle %></p>
+                    </div>
+                  </label>
+                <% }) %>
+              </div>
+            </section>
+
+            <!-- Step 4: Extras & Activities -->
+            <section class="surface-card rounded-2xl p-6 sm:p-8">
+              <p class="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#d4b26a]">STEP 4 · EXTRAS & ACTIVITIES</p>
+              <h2 class="mt-1 font-serif-editorial text-2xl">Optional curated experiences</h2>
+
+              <div class="mt-5 space-y-3">
+                <% options.extras.forEach(function(ex) { %>
+                  <label class="tm-extra-card surface-elevated rounded-xl p-4 cursor-pointer flex items-start gap-3 transition-all duration-200 hover:border-[#d4b26a]/60">
+                    <input
+                      type="checkbox"
+                      name="tm-extra"
+                      value="<%= ex.id %>"
+                      class="mt-1 accent-[#d4b26a]"
+                    />
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-semibold"><%= ex.name %></span>
+                        <span class="font-mono-clock text-xs text-[#d4b26a] tabular-nums shrink-0">$<%= ex.pricePerPerson %>/person</span>
+                      </div>
+                      <p class="mt-1 text-xs text-muted-theme"><%= ex.description %></p>
+                    </div>
+                  </label>
+                <% }) %>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right Sticky Summary & Booking -->
+          <aside id="tm-summary-card" class="min-w-0 w-full lg:sticky lg:top-24 space-y-6">
+            <div class="surface-card rounded-2xl p-6">
+              <div class="flex items-center justify-between border-b border-theme pb-4">
+                <div>
+                  <p class="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#d4b26a]">LIVE ESTIMATE</p>
+                  <h3 class="font-serif-editorial text-2xl">Journey summary</h3>
+                </div>
+                <span id="tm-gateway-badge" class="font-mono-clock text-[10px] text-muted-theme">via /api/v1</span>
+              </div>
+
+              <div class="mt-5 space-y-3 text-sm">
+                <div class="flex justify-between gap-2">
+                  <span class="text-muted-theme">Accommodation (<span id="sum-nights"><%= initialEstimate.nights %></span> nights × <span id="sum-rooms"><%= initialEstimate.rooms %></span> room)</span>
+                  <span id="sum-acc" class="font-mono-clock tabular-nums">$<%= initialEstimate.accommodationTotal.toLocaleString() %></span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-muted-theme">Vehicle & chauffeur (<span id="sum-days"><%= initialEstimate.days %></span> days)</span>
+                  <span id="sum-veh" class="font-mono-clock tabular-nums">$<%= initialEstimate.vehicleTotal.toLocaleString() %></span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-muted-theme">Extras & activities</span>
+                  <span id="sum-ext" class="font-mono-clock tabular-nums">$<%= initialEstimate.extrasTotal.toLocaleString() %></span>
+                </div>
+                <div class="flex justify-between border-t border-theme pt-3 font-semibold">
+                  <span>Total journey price</span>
+                  <span id="sum-total" class="font-mono-clock text-base tabular-nums">$<%= initialEstimate.totalAmount.toLocaleString() %></span>
+                </div>
+              </div>
+
+              <!-- Payment Option: Full vs 50% Advance -->
+              <div class="mt-6 space-y-2.5">
+                <p class="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#d4b26a]">PAYMENT SCHEDULE</p>
+                <label class="tm-pay-card surface-elevated rounded-xl p-3.5 flex items-center justify-between cursor-pointer transition-all duration-200">
+                  <span class="flex items-center gap-2.5 text-sm">
+                    <input type="radio" name="tm-payment" value="full" class="accent-[#d4b26a]" />
+                    <span>Full amount</span>
+                  </span>
+                  <span id="sum-full-opt" class="font-mono-clock text-sm tabular-nums">$<%= initialEstimate.totalAmount.toLocaleString() %></span>
+                </label>
+                <label class="tm-pay-card surface-elevated rounded-xl p-3.5 flex items-center justify-between cursor-pointer border-[#d4b26a] ring-1 ring-[#d4b26a]/30 transition-all duration-200">
+                  <span class="flex items-center gap-2.5 text-sm">
+                    <input type="radio" name="tm-payment" value="advance" checked class="accent-[#d4b26a]" />
+                    <span>50% advance</span>
+                  </span>
+                  <span id="sum-adv-opt" class="font-mono-clock text-sm text-[#d4b26a] tabular-nums">$<%= initialEstimate.advanceAmount.toLocaleString() %></span>
+                </label>
+                <p class="text-[11px] text-muted-theme">
+                  Due now: <strong id="sum-due-now" class="text-[#d4b26a] font-mono-clock tabular-nums">$<%= initialEstimate.advanceAmount.toLocaleString() %></strong> · Balance on arrival: <span id="sum-balance" class="font-mono-clock tabular-nums">$<%= initialEstimate.balanceOnArrival.toLocaleString() %></span>
+                </p>
+              </div>
+
+              <!-- Bank Transfer Box -->
+              <div class="mt-5 rounded-xl border border-theme p-3.5 text-xs text-muted-theme">
+                <p class="font-semibold text-[var(--text-primary)]">Bank Transfer</p>
+                <p class="mt-1">No card surcharges. Wire instructions are issued once your Colombo designer confirms room holds.</p>
+              </div>
+
+              <!-- Guest Form -->
+              <form id="tm-booking-form" class="mt-6 space-y-3">
+                <input
+                  id="tm-guest-name"
+                  type="text"
+                  required
+                  placeholder="Full name"
+                  class="w-full rounded-xl border border-theme bg-transparent px-4 py-2.5 text-sm focus:border-[#d4b26a] focus:outline-none"
+                />
+                <input
+                  id="tm-guest-email"
+                  type="email"
+                  required
+                  placeholder="Email address"
+                  class="w-full rounded-xl border border-theme bg-transparent px-4 py-2.5 text-sm focus:border-[#d4b26a] focus:outline-none"
+                />
+                <input
+                  id="tm-guest-phone"
+                  type="tel"
+                  required
+                  placeholder="Phone / WhatsApp"
+                  class="w-full rounded-xl border border-theme bg-transparent px-4 py-2.5 text-sm focus:border-[#d4b26a] focus:outline-none"
+                />
+                <textarea
+                  id="tm-guest-notes"
+                  rows="2"
+                  placeholder="Dietary notes, special occasions, or room requests (optional)"
+                  class="w-full rounded-xl border border-theme bg-transparent px-4 py-2.5 text-sm focus:border-[#d4b26a] focus:outline-none"
+                ></textarea>
+
+                <button
+                  type="submit"
+                  id="tm-submit-btn"
+                  class="btn-gold w-full rounded-full py-3.5 text-xs font-semibold tracking-[0.16em] uppercase"
+                >
+                  Book my trip
+                </button>
+              </form>
+
+              <div id="tm-confirmation" class="hidden mt-5 rounded-xl border border-[#d4b26a]/60 bg-[#d4b26a]/10 p-4 text-sm"></div>
+              <div id="tm-error" class="hidden mt-4 rounded-xl border border-red-400/50 bg-red-500/10 p-3 text-xs text-red-300"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobile Sticky Bottom Estimate Bar (< 1024px) -->
+    <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-panel border-t border-theme px-4 py-3 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <p class="text-[10px] font-semibold tracking-[0.16em] uppercase text-muted-theme">Due now</p>
+        <p class="font-mono-clock text-sm font-semibold text-[#d4b26a] tabular-nums">
+          <span id="mob-sum-due">$<%= initialEstimate.advanceAmount.toLocaleString() %></span>
+          <span class="text-[11px] font-normal text-muted-theme">of <span id="mob-sum-total">$<%= initialEstimate.totalAmount.toLocaleString() %></span></span>
+        </p>
+      </div>
+      <a href="#tm-summary-card" class="btn-gold shrink-0 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.12em]">
+        View summary & book ↑
+      </a>
+    </div>
+
+    <%- include('../partials/footer') %>
+    <script id="tm-options-data" type="application/json"><%- JSON.stringify(options) %></script>
+    <script type="module" src="/js/tailor-made.js"></script>
+  </body>
+</html>

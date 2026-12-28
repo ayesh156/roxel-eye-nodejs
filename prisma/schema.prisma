@@ -1,0 +1,114 @@
+// Prisma schema for Serendia Journeys internal /system operations module.
+// Every table and column uses explicit @default(...) values or nullable @db.Text types
+// so `npx prisma db push` remains strictly non-destructive on existing MySQL data.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model SystemUser {
+  id          String                  @id @default(cuid())
+  email       String                  @unique @db.VarChar(191)
+  emailHash   String                  @unique @db.VarChar(64)
+  fullNameEnc String                  @default("") @db.VarChar(512)
+  role        String                  @default("OPERATOR") @db.VarChar(32)
+  isActive    Boolean                 @default(true)
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+  devices     AuthorizedDevice[]
+  records     EncryptedClientRecord[]
+  auditLogs   SystemAuditLog[]
+}
+
+model AuthorizedDevice {
+  id                 String           @id @default(cuid())
+  userId             String
+  user               SystemUser       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceName         String           @default("Unnamed Device") @db.VarChar(191)
+  // SHA-256 hex digest of the HttpOnly serendia_device_id cookie; raw tokens are never stored.
+  tokenHash          String           @unique @db.VarChar(64)
+  approvalCode       String           @default("") @db.VarChar(32)
+  status             String           @default("PENDING") @db.VarChar(32)
+  browser            String           @default("Unknown") @db.VarChar(128)
+  os                 String           @default("Unknown") @db.VarChar(128)
+  deviceType         String           @default("desktop") @db.VarChar(32)
+  // Legacy lastIp kept as "[ENCRYPTED]" placeholder; real IP is AES-256-GCM encrypted in lastIpEnc.
+  lastIp             String           @default("") @db.VarChar(64)
+  lastIpEnc          String           @default("") @db.VarChar(255)
+  userAgentHash      String           @default("") @db.VarChar(64)
+  fingerprintSummary String           @default("") @db.VarChar(255)
+  approvedById       String?
+  approvedAt         DateTime?
+  revokedAt          DateTime?
+  lastSeenAt         DateTime         @default(now())
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  auditLogs          SystemAuditLog[]
+
+  @@index([userId, status])
+  @@index([status])
+}
+
+model EncryptedClientRecord {
+  id                    String      @id @default(cuid())
+  // Opaque unique row identifier (e.g., `opaque:<id>`); real human code lives in referenceCodeEnc.
+  referenceCode         String      @unique @db.VarChar(64)
+  referenceCodeEnc      String      @default("") @db.VarChar(255)
+  referenceCodeHash     String      @default("") @db.VarChar(128)
+  // Field-level AES-256-GCM ciphertexts in `enc:v1:<iv>:<tag>:<ciphertext>` format.
+  clientNameEnc         String      @default("") @db.VarChar(512)
+  emailEnc              String      @default("") @db.VarChar(512)
+  // Deterministic HMAC-SHA256 blind indexes enable exact lookups without decrypting tables.
+  emailHash             String      @default("") @db.VarChar(64)
+  phoneEnc              String      @default("") @db.VarChar(512)
+  phoneHash             String      @default("") @db.VarChar(64)
+  passportOrIdEnc       String      @default("") @db.VarChar(512)
+  itineraryNotesEnc     String      @default("") @db.VarChar(2048)
+  destinationSummaryEnc String      @default("") @db.VarChar(512)
+  totalAmountUsdEnc     String      @default("") @db.VarChar(255)
+  advancePaidUsdEnc     String      @default("") @db.VarChar(255)
+  statusEnc             String      @default("") @db.VarChar(255)
+  statusHash            String      @default("") @db.VarChar(128)
+  // Legacy columns retained as redacted placeholders (`[ENCRYPTED]` / `0` / `ENCRYPTED`) for non-destructive db push.
+  destinationSummary    String      @default("") @db.VarChar(255)
+  totalAmountUsd        Int         @default(0)
+  advancePaidUsd        Int         @default(0)
+  status                String      @default("CONFIRMED") @db.VarChar(32)
+  encryptionVersion     String      @default("v1") @db.VarChar(16)
+  createdByUserId       String?
+  createdBy             SystemUser? @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  @@index([emailHash])
+  @@index([phoneHash])
+  @@index([referenceCodeHash])
+  @@index([statusHash])
+  @@index([status])
+}
+
+model SystemAuditLog {
+  id              String            @id @default(cuid())
+  actorUserId     String?
+  actorUser       SystemUser?       @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  deviceId        String?
+  device          AuthorizedDevice? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  action          String            @default("SYSTEM_EVENT") @db.VarChar(64)
+  resource        String            @default("") @db.VarChar(128)
+  status          String            @default("SUCCESS") @db.VarChar(32)
+  // Legacy plaintext columns kept redacted (`[ENCRYPTED]` / `{}`); real values live in *Enc columns.
+  ipAddress       String            @default("") @db.VarChar(64)
+  ipAddressEnc    String            @default("") @db.VarChar(255)
+  metadataJson    String            @default("{}") @db.VarChar(2048)
+  // Nullable @db.Text avoids MySQL Error 1101 (BLOB/TEXT columns cannot have a default value).
+  metadataJsonEnc String?           @db.Text
+  createdAt       DateTime          @default(now())
+
+  @@index([action, createdAt])
+  @@index([deviceId])
+}

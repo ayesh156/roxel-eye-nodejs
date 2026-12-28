@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('./_nav') %>
+
+    <main class="py-10 pb-20">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8 space-y-6">
+        <div>
+          <p class="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#d4b26a]">IMMUTABLE ACCESS LOG · ASIA/COLOMBO</p>
+          <h1 class="font-serif-editorial text-4xl mt-1">Security <em class="italic">Audit Trail</em></h1>
+        </div>
+
+        <div class="surface-card rounded-2xl overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b border-theme text-[11px] uppercase tracking-wider text-muted-theme">
+              <tr>
+                <th class="px-4 py-3">Timestamp (IST)</th>
+                <th class="px-4 py-3">Action</th>
+                <th class="px-4 py-3">Resource</th>
+                <th class="px-4 py-3">Operator / Device</th>
+                <th class="px-4 py-3">IP</th>
+                <th class="px-4 py-3">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border-subtle)]">
+              <% logs.forEach(function(log) { %>
+                <tr>
+                  <td class="px-4 py-3 font-mono-clock whitespace-nowrap text-muted-theme"><%= log.createdAtColombo %></td>
+                  <td class="px-4 py-3 font-mono-clock font-semibold text-[#d4b26a]"><%= log.action %></td>
+                  <td class="px-4 py-3 font-mono-clock"><%= log.resource || '—' %></td>
+                  <td class="px-4 py-3">
+                    <div><%= log.actorEmail %></div>
+                    <div class="text-[11px] text-muted-theme"><%= log.deviceName %> (<%= log.approvalCode %>)</div>
+                  </td>
+                  <td class="px-4 py-3 font-mono-clock text-muted-theme"><%= log.ipAddress %></td>
+                  <td class="px-4 py-3 font-mono-clock"><%= log.status %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

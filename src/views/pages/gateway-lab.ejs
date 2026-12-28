@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/navbar') %>
+
+    <main class="pt-28 pb-24">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8">
+        <div class="mb-10 max-w-3xl">
+          <p class="mb-3 text-[11px] font-semibold tracking-[0.24em] uppercase text-[#d4b26a]">LEVEL-3 API GATEWAY LAB</p>
+          <h1 class="font-serif-editorial text-4xl font-normal sm:text-5xl">
+            Single Front Door <em class="italic">& Stateless Isolation</em>
+          </h1>
+          <p class="mt-3 text-sm text-muted-theme leading-relaxed">
+            Browser clients only ever call <code class="font-mono-clock text-[#d4b26a]">/api/v1/*</code>. Test zero-frontend-change route remapping, single-service 503 fault isolation, and multi-replica serverless scaling using stateless HTTP headers.
+          </p>
+        </div>
+
+        <!-- Architecture Diagram -->
+        <section class="surface-card rounded-2xl p-6 mb-8">
+          <p class="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#d4b26a] mb-4">ARCHITECTURE TOPOLOGY</p>
+          <div class="grid gap-4 md:grid-cols-4 text-center text-xs">
+            <div class="surface-elevated rounded-xl p-4">
+              <p class="font-semibold">1. Browser / EJS Views</p>
+              <p class="mt-1 text-muted-theme">Calls only /api/v1/*</p>
+            </div>
+            <div class="surface-elevated rounded-xl p-4 border-[#d4b26a]/50">
+              <p class="font-semibold text-[#d4b26a]">2. Express API Gateway</p>
+              <p class="mt-1 text-muted-theme">x-request-id · Zod · Envelope</p>
+            </div>
+            <div class="surface-elevated rounded-xl p-4">
+              <p class="font-semibold">3. Route Registry & Proxy</p>
+              <p class="mt-1 text-muted-theme">Local MVC or UPSTREAM_*_URL</p>
+            </div>
+            <div class="surface-elevated rounded-xl p-4">
+              <p class="font-semibold">4. Serverless Replicas (2+)</p>
+              <p class="mt-1 text-muted-theme">Stateless HA on Vercel</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="grid gap-8 lg:grid-cols-12">
+          <!-- Controls -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="surface-card rounded-2xl p-6 space-y-4">
+              <h2 class="font-serif-editorial text-2xl">Stateless Header Overrides</h2>
+
+              <label class="flex items-center justify-between gap-3 cursor-pointer">
+                <div>
+                  <p class="text-sm font-semibold">Fault Isolation: Simulate <code class="font-mono-clock">tours</code> 503</p>
+                  <p class="text-xs text-muted-theme">Sends <code class="font-mono-clock">x-gw-sim-down: tours</code> while destinations/health stay 200 OK</p>
+                </div>
+                <input id="sim-down-tours" type="checkbox" class="h-4 w-4 accent-[#d4b26a]" />
+              </label>
+
+              <label class="flex items-center justify-between gap-3 cursor-pointer">
+                <div>
+                  <p class="text-sm font-semibold">Zero-Frontend-Change Remap</p>
+                  <p class="text-xs text-muted-theme">Sends <code class="font-mono-clock">x-gw-sim-remap: tours=tours-v2-relocated</code></p>
+                </div>
+                <input id="sim-remap-tours" type="checkbox" class="h-4 w-4 accent-[#d4b26a]" />
+              </label>
+
+              <label class="flex items-center justify-between gap-3 cursor-pointer">
+                <div>
+                  <p class="text-sm font-semibold">Simulate 180ms Upstream Latency</p>
+                  <p class="text-xs text-muted-theme">Sends <code class="font-mono-clock">x-gw-sim-latency: 180</code></p>
+                </div>
+                <input id="sim-latency" type="checkbox" class="h-4 w-4 accent-[#d4b26a]" />
+              </label>
+
+              <div class="pt-3 flex flex-wrap gap-2">
+                <button type="button" data-gw-test="/api/v1/tours?featured=true" class="gw-test-btn btn-gold rounded-full px-4 py-2 text-[11px] font-semibold tracking-wider">Test /tours</button>
+                <button type="button" data-gw-test="/api/v1/destinations" class="gw-test-btn rounded-full border border-theme px-4 py-2 text-[11px] font-semibold tracking-wider hover:border-[#d4b26a]">Test /destinations</button>
+                <button type="button" data-gw-test="/api/v1/health" class="gw-test-btn rounded-full border border-theme px-4 py-2 text-[11px] font-semibold tracking-wider hover:border-[#d4b26a]">Test /health</button>
+              </div>
+            </div>
+
+            <!-- Route Registry Snapshot -->
+            <div class="surface-card rounded-2xl p-6">
+              <h3 class="font-serif-editorial text-xl mb-3">Gateway Route Registry</h3>
+              <div class="space-y-2 text-xs">
+                <% registry.forEach(function(r) { %>
+                  <div class="flex items-center justify-between border-b border-theme pb-2">
+                    <code class="font-mono-clock text-[#d4b26a]"><%= r.prefix %></code>
+                    <span class="text-muted-theme"><%= r.mode %> → <%= r.target %></span>
+                  </div>
+                <% }) %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Request Log -->
+          <div class="lg:col-span-7">
+            <div class="surface-card rounded-2xl p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-serif-editorial text-2xl">Live Gateway Request Log</h2>
+                <button id="gw-clear-log" type="button" class="text-xs text-muted-theme hover:text-[#d4b26a]">Clear</button>
+              </div>
+              <div id="gw-log-list" class="space-y-3 text-xs font-mono-clock max-h-[480px] overflow-y-auto">
+                <p class="text-muted-theme">Click any test button on the left to inspect live Gateway envelopes.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <%- include('../partials/footer') %>
+    <script type="module" src="/js/gateway-lab.js"></script>
+  </body>
+</html>

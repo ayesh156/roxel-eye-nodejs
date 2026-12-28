@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <main class="min-h-screen flex items-center justify-center px-5 py-16">
+      <div class="w-full max-w-xl surface-card rounded-3xl p-8 space-y-5">
+        <p class="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#d4b26a]">503 · MYSQL CONNECTION REQUIRED</p>
+        <h1 class="font-serif-editorial text-3xl">Connect MySQL for <em class="italic">/system</em></h1>
+        <p class="text-xs text-muted-theme leading-relaxed">
+          The public Serendia Journeys website continues running normally. To activate the encrypted <code class="font-mono-clock">/system</code> operations vault and device authorization:
+        </p>
+        <ol class="list-decimal list-inside space-y-2 text-xs text-muted-theme">
+          <li>Set <code class="font-mono-clock text-[#d4b26a]">DATABASE_URL</code>, <code class="font-mono-clock text-[#d4b26a]">SYSTEM_ENCRYPTION_KEY</code>, <code class="font-mono-clock text-[#d4b26a]">SYSTEM_BLIND_INDEX_KEY</code>, and <code class="font-mono-clock text-[#d4b26a]">SYSTEM_BOOTSTRAP_KEY</code> in <code class="font-mono-clock">.env</code>.</li>
+          <li>Run <code class="font-mono-clock text-[#d4b26a]">npm run db:push</code> (non-destructive schema sync).</li>
+          <li>Run <code class="font-mono-clock text-[#d4b26a]">npm run db:seed</code> to populate encrypted sample records.</li>
+        </ol>
+        <% if (dbHealth && dbHealth.error) { %>
+          <div class="rounded-xl border border-theme p-3 font-mono-clock text-[11px] text-amber-300">
+            Status: <%= dbHealth.error %>
+          </div>
+        <% } %>
+        <a href="/" class="inline-block rounded-full border border-theme px-6 py-2.5 text-xs hover:border-[#d4b26a]">Return to Public Site</a>
+      </div>
+    </main>
+  </body>
+</html>

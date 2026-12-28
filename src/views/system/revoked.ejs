@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <main class="min-h-screen flex items-center justify-center px-5 py-16">
+      <div class="w-full max-w-md surface-card rounded-3xl p-8 text-center space-y-5 border-rose-500/30">
+        <p class="text-[11px] font-semibold tracking-[0.24em] uppercase text-rose-400">403 · ACCESS REVOKED</p>
+        <h1 class="font-serif-editorial text-3xl">Device <em class="italic">Blocked</em></h1>
+        <p class="text-xs text-muted-theme leading-relaxed">
+          Device <strong class="text-[var(--text-primary)]"><%= device.deviceName %></strong> (<code class="font-mono-clock"><%= device.approvalCode %></code>) is currently marked as <code class="font-mono-clock text-rose-300"><%= device.status %></code>.
+        </p>
+        <a href="/" class="inline-block rounded-full border border-theme px-6 py-2.5 text-xs hover:border-[#d4b26a]">Return to Public Site</a>
+      </div>
+    </main>
+  </body>
+</html>

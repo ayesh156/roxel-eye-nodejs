@@ -1,0 +1,28 @@
+<header class="border-b border-theme glass-panel sticky top-0 z-40">
+  <div class="mx-auto max-w-7xl px-5 lg:px-8 h-16 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-6">
+      <a href="/system" class="flex items-center gap-2.5">
+        <span class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#d4b26a]/60 text-[11px] font-mono-clock font-semibold text-[#d4b26a]">S</span>
+        <span class="font-serif-editorial text-xl tracking-wide">Serendia <em class="italic text-[#d4b26a]">System</em></span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-1 text-xs font-medium">
+        <a href="/system" class="px-3 py-1.5 rounded-full transition <%= activePath === '/system' ? 'bg-[#d4b26a] text-[#0b1d1c] font-semibold' : 'text-muted-theme hover:text-[#d4b26a]' %>">Dashboard</a>
+        <a href="/system/records" class="px-3 py-1.5 rounded-full transition <%= activePath === '/system/records' ? 'bg-[#d4b26a] text-[#0b1d1c] font-semibold' : 'text-muted-theme hover:text-[#d4b26a]' %>">Encrypted Vault</a>
+        <a href="/system/devices" class="px-3 py-1.5 rounded-full transition <%= activePath === '/system/devices' ? 'bg-[#d4b26a] text-[#0b1d1c] font-semibold' : 'text-muted-theme hover:text-[#d4b26a]' %>">Devices</a>
+        <a href="/system/audit" class="px-3 py-1.5 rounded-full transition <%= activePath === '/system/audit' ? 'bg-[#d4b26a] text-[#0b1d1c] font-semibold' : 'text-muted-theme hover:text-[#d4b26a]' %>">Audit Log</a>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-3 text-xs">
+      <% if (typeof systemSession !== 'undefined' && systemSession) { %>
+        <div class="hidden sm:flex items-center gap-2 rounded-full border border-theme px-3 py-1 surface-elevated">
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          <span class="font-mono-clock text-[11px]"><%= systemSession.device.approvalCode %></span>
+          <span class="text-muted-theme truncate max-w-[140px]"><%= systemSession.device.deviceName %></span>
+        </div>
+      <% } %>
+      <a href="/" class="rounded-full border border-theme px-3 py-1.5 text-[11px] text-muted-theme hover:border-[#d4b26a] hover:text-[#d4b26a] transition">Public Site</a>
+    </div>
+  </div>
+</header>

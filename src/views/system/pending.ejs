@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <main class="min-h-screen flex items-center justify-center px-5 py-16">
+      <div class="w-full max-w-md surface-card rounded-3xl p-8 text-center space-y-6">
+        <div class="mx-auto h-12 w-12 rounded-full border border-amber-400/50 bg-amber-400/10 flex items-center justify-center font-mono-clock text-amber-300 text-xs">
+          WAIT
+        </div>
+        <div>
+          <p class="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#d4b26a]">APPROVAL REQUIRED</p>
+          <h1 class="font-serif-editorial text-3xl mt-1">Device Pending <em class="italic">Approval</em></h1>
+          <p class="mt-2 text-xs text-muted-theme leading-relaxed">
+            Share this approval code with an authorized administrator in <code class="font-mono-clock">/system/devices</code>. This page will automatically enter once approved.
+          </p>
+        </div>
+
+        <div class="surface-elevated rounded-2xl p-5 space-y-2">
+          <p class="text-[11px] uppercase tracking-wider text-muted-theme">Approval Code</p>
+          <p class="font-mono-clock text-3xl font-semibold text-[#d4b26a]"><%= device.approvalCode %></p>
+          <p class="text-xs text-muted-theme"><%= device.deviceName %> · <%= operatorEmail %></p>
+        </div>
+
+        <p id="pending-poll-status" class="text-[11px] font-mono-clock text-muted-theme">
+          Checking approval status via /api/v1/system/devices/status...
+        </p>
+
+        <a href="/" class="inline-block text-xs text-muted-theme hover:text-[#d4b26a]">← Return to Public Site</a>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        var statusEl = document.getElementById('pending-poll-status');
+        setInterval(async function () {
+          try {
+            var res = await fetch('/api/v1/system/devices/status', { credentials: 'same-origin' });
+            var json = await res.json();
+            var st = json && json.data && json.data.status;
+            if (st === 'APPROVED') {
+              window.location.href = '/system';
+            } else if (st === 'REVOKED' || st === 'REJECTED') {
+              window.location.reload();
+            } else if (statusEl) {
+              statusEl.textContent = 'Status: ' + (st || 'PENDING') + ' (auto-checking every 4s)';
+            }
+          } catch (e) {}
+        }, 4000);
+      })();
+    </script>
+  </body>
+</html>
